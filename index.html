@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>מלחמת הכוכבים של הכפולות</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+body{
+    background: radial-gradient(circle at top,#020024,#090979,#000);
+    min-height:100vh;
+    color:white;
+}
+.enemy{
+    font-size:80px;
+    animation: float 2s ease-in-out infinite;
+}
+@keyframes float{
+    0%,100%{transform:translateY(0)}
+    50%{transform:translateY(-15px)}
+}
+.correct{
+    background:#22c55e!important;
+}
+.wrong{
+    background:#ef4444!important;
+}
+</style>
+</head>
+
+<body class="p-6">
+<div class="max-w-4xl mx-auto text-center">
+
+<h1 class="text-4xl font-bold mb-4 text-yellow-400">🚀 מלחמת הכוכבים של הכפולות</h1>
+
+<div class="flex justify-center gap-8 text-xl mb-6">
+<div>חן: <span id="score1">0</span></div>
+<div>נועה: <span id="score2">0</span></div>
+</div>
+
+<div class="enemy mb-4" id="enemy">👾</div>
+
+<div class="text-3xl mb-4" id="question"></div>
+
+<div id="answers" class="grid grid-cols-2 gap-4 max-w-sm mx-auto"></div>
+
+<p class="mt-6 text-lg text-yellow-300" id="status"></p>
+
+<footer class="mt-10 text-sm opacity-70">
+© כל הזכויות שמורות לחן אביצור
+</footer>
+
+</div>
+
+<script>
+let player=1;
+let score1=0;
+let score2=0;
+let correctAnswer=0;
+
+function newQuestion(){
+    let a=Math.floor(Math.random()*10)+1;
+    let b=Math.floor(Math.random()*10)+1;
+    correctAnswer=a*b;
+    document.getElementById("question").innerText=`${a} × ${b} = ?`;
+
+    let answers=[correctAnswer];
+    while(answers.length<4){
+        let r=Math.floor(Math.random()*100)+1;
+        if(!answers.includes(r)) answers.push(r);
+    }
+    answers.sort(()=>Math.random()-0.5);
+
+    const container=document.getElementById("answers");
+    container.innerHTML="";
+    answers.forEach(val=>{
+        let btn=document.createElement("button");
+        btn.className="bg-blue-500 hover:bg-blue-600 p-4 rounded-xl text-2xl font-bold transition";
+        btn.innerText=val;
+        btn.onclick=()=>check(val,btn);
+        container.appendChild(btn);
+    });
+}
+
+function check(val,btn){
+    if(val===correctAnswer){
+        btn.classList.add("correct");
+        document.getElementById("enemy").innerText="💥";
+        setTimeout(()=>document.getElementById("enemy").innerText="👾",300);
+
+        if(player===1){score1+=10;document.getElementById("score1").innerText=score1;}
+        else{score2+=10;document.getElementById("score2").innerText=score2;}
+
+        document.getElementById("status").innerText="פגיעה מדויקת! 🔥";
+    }else{
+        btn.classList.add("wrong");
+        document.getElementById("status").innerText="פספסת! 😅";
+    }
+
+    player=player===1?2:1;
+    setTimeout(()=>{newQuestion();document.getElementById("status").innerText=`תור שחקן ${player}`;},800);
+}
+
+newQuestion();
+document.getElementById("status").innerText="תור שחקן 1";
+</script>
+</body>
+</html>
